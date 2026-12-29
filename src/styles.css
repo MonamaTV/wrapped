@@ -1,0 +1,266 @@
+@import "@fontsource/overpass/400.css";
+@import "@fontsource/overpass/600.css";
+@import "@fontsource/overpass/700.css";
+@import "@fontsource/overpass/800.css";
+@import "@fontsource/overpass/900.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Overpass, "Helvetica Neue", Arial, sans-serif;
+  --color-blue: #0b4da2;
+  --color-blue-dark: #083a7a;
+  --color-green: #00593a;
+  --color-yellow: #ffc425;
+  --color-brown: #6a3a1b;
+  --color-red: #c4261d;
+  --color-tar: #2b2f36;
+  --color-ink: #25282d;
+  --color-sky: #cfe0ec;
+  --color-grey: #545b64;
+  --color-line: #c9d2d9;
+  --color-mist: #e9eef2;
+  --color-drop: #eaf1fa;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+/* Visible focus everywhere, in the card's own foreground colour. */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.focus-ink:focus-visible {
+  outline-color: var(--color-ink);
+}
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-link:focus-visible {
+  outline-color: var(--color-blue);
+}
+/* On a card, focus is drawn in the card's foreground colour, which always contrasts with its background. */
+.card :focus-visible {
+  outline-color: var(--card-fg);
+}
+
+a {
+  color: var(--color-blue);
+}
+a:hover {
+  color: var(--color-blue-dark);
+}
+
+/* A plain screen: 390 design width, full dynamic height, safe areas respected. */
+.screen {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+@media (max-width: 340px) {
+  .screen {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* The road-sign card: full-screen colour with an inset border. Sizes scale with the card. */
+.card {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.card-frame {
+  height: 100%;
+  box-sizing: border-box;
+  border-width: 4px;
+  border-style: solid;
+  border-radius: 26px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+  container-type: size;
+}
+.card-title {
+  margin: 0;
+  font-size: clamp(26px, min(10cqw, 6.2cqh), 36px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.card-body {
+  margin: 0;
+  font-size: clamp(16px, min(5.4cqw, 3.4cqh), 19px);
+  line-height: 1.42;
+  font-weight: 600;
+}
+.card-row {
+  font-size: clamp(16px, min(5.9cqw, 3.6cqh), 21px);
+  line-height: 1.34;
+  font-weight: 700;
+}
+.card-sign {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+.card-scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(4px, 2cqh, 14px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.card-btn {
+  height: 54px;
+  min-height: 0;
+}
+.card-btn.sq {
+  width: 54px;
+}
+.card-foot {
+  margin-top: 16px;
+}
+
+@media (max-height: 700px) {
+  .card-frame {
+    padding: 12px 16px;
+    border-radius: 22px;
+  }
+  .card-btn {
+    height: 48px;
+  }
+  .card-btn.sq {
+    width: 48px;
+  }
+  .card-foot {
+    margin-top: 10px;
+  }
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
+  box-sizing: border-box;
+  min-height: 44px;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+  padding: 0 16px;
+}
+.btn-primary {
+  min-height: 56px;
+  background: var(--color-blue);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  border: 0;
+}
+.btn-primary:hover {
+  background: var(--color-blue-dark);
+  color: #fff;
+}
+.btn-secondary {
+  min-height: 52px;
+  background: #fff;
+  border: 2px solid var(--color-blue);
+  color: var(--color-blue);
+  font-weight: 700;
+  font-size: 17px;
+}
+.btn-link {
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--color-blue);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: underline;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.h1 {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 8.7vw, 34px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.lead {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 25px;
+  color: var(--color-grey);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.slide-in {
+  animation: slide-in 220ms ease-out;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(var(--from, 24px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

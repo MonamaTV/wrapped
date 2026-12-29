@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All trips</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B4DA2}a:hover{color:#083A7A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #FFFFFF; color: #25282D; font-family: Overpass, 'Helvetica Neue', sans-serif; display: flex; flex-direction: column; padding: 12px 24px 24px">
+<a href="Card8.dc.html" aria-label="Back" style="display: flex; align-items: center; width: 44px; height: 44px; margin-left: -6px; color: #25282D"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M15 5 L8 12 L15 19"></path></svg></a>
+<div style="display: flex; justify-content: space-between; align-items: flex-end"><h1 style="margin: 8px 0 0; font-size: 34px; line-height: 38px; font-weight: 800; letter-spacing: -0.7px">2026 in rides</h1><span style="font-size: 16px; line-height: 24px; color: #545B64; padding-bottom: 2px">214 trips</span></div>
+<div style="margin-top: 18px; padding: 16px 14px 12px; background: #E9EEF2; border-radius: 14px"><div style="font-size: 17px; line-height: 23px; font-weight: 700">{{ label }}</div><div style="margin-top: 8px; display: flex; align-items: flex-end; gap: 3px; height: 150px"><sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><button onClick="{{ m.pick }}" aria-label="{{ m.aria }}" style="flex: 1; min-width: 0; height: 150px; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; cursor: pointer; font-family: Overpass, 'Helvetica Neue', sans-serif"><span style="width: 18px; height: {{ m.h }}; border-radius: 3px 3px 0 0; background: {{ m.c }}"></span><span style="font-size: 14px; line-height: 18px; font-weight: 700; color: #25282D">{{ m.s }}</span></button></sc-for></div></div>
+<h2 style="margin: 24px 0 8px; font-size: 21px; line-height: 27px; font-weight: 800">Records</h2><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #C9D2D9"><div><strong style="display: block; font-size: 17px; line-height: 23px; font-weight: 700">Longest ride</strong><span style="display: block; font-size: 15px; line-height: 21px; color: #545B64">Work to OR Tambo, 14 March</span></div><strong style="font-size: 20px; line-height: 26px; font-weight: 800; white-space: nowrap">46 km</strong></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #C9D2D9"><div><strong style="display: block; font-size: 17px; line-height: 23px; font-weight: 700">Shortest ride</strong><span style="display: block; font-size: 15px; line-height: 21px; color: #545B64">Rosebank, 2 July</span></div><strong style="font-size: 20px; line-height: 26px; font-weight: 800; white-space: nowrap">0.9 km</strong></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #C9D2D9"><div><strong style="display: block; font-size: 17px; line-height: 23px; font-weight: 700">Slowest ride</strong><span style="display: block; font-size: 15px; line-height: 21px; color: #545B64">Sandton to Newtown, 27 November</span></div><strong style="font-size: 20px; line-height: 26px; font-weight: 800; white-space: nowrap">9 km/h</strong></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #C9D2D9"><div><strong style="display: block; font-size: 17px; line-height: 23px; font-weight: 700">Longest wait</strong><span style="display: block; font-size: 15px; line-height: 21px; color: #545B64">Newtown, 9 August</span></div><strong style="font-size: 20px; line-height: 26px; font-weight: 800; white-space: nowrap">23 min</strong></div><div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px"><a href="Card1.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; box-sizing: border-box; height: 56px; background: #0B4DA2; color: #FFFFFF; font-weight: 800; font-size: 18px; text-decoration: none">Watch my cards again</a><a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; box-sizing: border-box; height: 44px; font-size: 16px; font-weight: 700; text-decoration: underline">Delete my data from this phone</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { m: 10 };
+renderVals() {
+  const v = [14, 19, 21, 15, 18, 16, 20, 22, 17, 19, 23, 10];
+  const n = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return {
+    label: n[this.state.m] + ', ' + v[this.state.m] + ' trips',
+    months: v.map((x, i) => ({ s: n[i][0], aria: n[i] + ', ' + x + ' trips', h: x * 5 + 'px', c: i === this.state.m ? '#0B4DA2' : '#8FA3B3', pick: () => this.setState({ m: i }) }))
+  };
+}
+}
+</script>
+</body>
+</html>
