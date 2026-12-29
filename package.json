@@ -13,7 +13,8 @@
     "profile": "tsx scripts/profile-data.ts",
     "verify": "tsx scripts/verify-real.ts",
     "demo": "npm run build && tsx scripts/demo-video.ts",
-    "promo": "npm run build && tsx scripts/promo-video.ts"
+    "promo": "npm run build && tsx scripts/promo-video.ts",
+    "mp4": "tsx scripts/to-mp4.ts"
   },
   "dependencies": {
     "@fontsource/overpass": "^6.0.1",
@@ -23,6 +24,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
