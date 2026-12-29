@@ -11,7 +11,8 @@
     "e2e": "playwright test",
     "typecheck": "tsc -p .",
     "profile": "tsx scripts/profile-data.ts",
-    "verify": "tsx scripts/verify-real.ts"
+    "verify": "tsx scripts/verify-real.ts",
+    "demo": "npm run build && tsx scripts/demo-video.ts"
   },
   "dependencies": {
     "@fontsource/overpass": "^6.0.1",
