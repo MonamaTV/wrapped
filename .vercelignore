@@ -1,21 +1,24 @@
+# Paths start with / so they match only at the project root.
+# (A bare "screens/" also matched src/screens/ and broke the Vercel build.)
+
 # Never upload the owner's real export or anything made from it.
-data/
-Rider/
+/data/
+/Rider/
 *.zip
 *.csv
 
 # Build and test output, local tooling
-node_modules/
-dist/
-test-results/
-playwright-report/
-screenshots/
+/node_modules/
+/dist/
+/test-results/
+/playwright-report/
+/screenshots/
+/demo/
+/.vercel/
+/.claude/
 .env*
-.claude/
 
 # Design references and the brief: not needed to build
-screens/
-source/
-prompt.md
-.vercel/
-demo/
+/screens/
+/source/
+/prompt.md
