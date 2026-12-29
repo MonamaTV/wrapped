@@ -71,7 +71,6 @@ export function MainScreen({ go, onSample, notice }: { go: (s: 'getfile' | 'impo
           See a sample year
         </button>
         <p className="mt-auto mb-0 text-[13px] leading-[18px] text-grey">Your trips never leave your phone. Backseat is independent and not affiliated with Uber.</p>
-        <p className="mt-1.5 mb-0 text-[13px] leading-[18px] text-grey">Built with love by Tadima.</p>
       </div>
     </main>
   );
@@ -125,7 +124,6 @@ export function DesktopScreen({ go, onSample, onFiles, notice }: { go: (s: 'getf
             See a sample year
           </button>
           <p className="mt-3.5 mb-0 text-[14px] leading-5 text-grey">Your trips never leave this computer. Backseat is independent and not affiliated with Uber.</p>
-          <p className="mt-1.5 mb-0 text-[14px] leading-5 text-grey">Built with love by Tadima.</p>
         </div>
       </div>
     </main>
