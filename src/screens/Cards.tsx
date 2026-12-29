@@ -89,18 +89,31 @@ export function CardsScreen({
 
   useEffect(() => setStatus(`Card ${i + 1} of ${deck.length}: ${titleOf(card)}`), [i, deck.length, card]);
 
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; at: number } | null>(null);
   const down = (e: PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY };
+    start.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
   };
-  const up = (e: PointerEvent) => {
+  const up = (e: PointerEvent<HTMLDivElement>) => {
     const s = start.current;
     start.current = null;
     if (!s) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0 ? next : prev)();
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      (dx < 0 ? next : prev)();
+      return;
+    }
+    // A tap, like a status: left third goes back, the rest goes forward.
+    // Not on controls, not after scrolling, not a long press (that's reading).
+    const moved = Math.hypot(dx, dy) > 10;
+    const held = e.timeStamp - s.at > 600;
+    const onControl = e.target instanceof Element && e.target.closest('button, a, input, label, [role="switch"], [role="button"]');
+    if (moved || held || onControl) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    if (e.clientX - box.left < box.width / 3) {
+      if (i > 0) prev();
+    } else next();
   };
 
   const share = async () => {
@@ -113,7 +126,7 @@ export function CardsScreen({
   };
 
   return (
-    <div className="overflow-x-clip" onPointerDown={down} onPointerUp={up} onPointerCancel={() => (start.current = null)}>
+    <div className="overflow-x-clip select-none [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]" onPointerDown={down} onPointerUp={up} onPointerCancel={() => (start.current = null)}>
       <div key={card.id} className="slide-in" style={{ ['--from' as string]: `${dir * 24}px` }}>
         <CardView
           card={card}

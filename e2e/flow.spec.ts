@@ -116,6 +116,42 @@ test('swipe moves between cards', async ({ page, browserName }) => {
   await expect(progress).toHaveAttribute('aria-label', 'Card 2 of 9');
 });
 
+test('tapping the sides of a card moves back and forward, like a status', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'See a sample year' }).click();
+  const progress = page.getByRole('img', { name: /^Card \d+ of \d+$/ });
+  await expect(progress).toHaveAttribute('aria-label', 'Card 1 of 9');
+  const card = async () => (await page.locator('.card').boundingBox())!;
+  const tapAt = async (fx: number) => {
+    const b = await card();
+    await page.touchscreen.tap(b.x + b.width * fx, b.y + b.height * 0.5);
+  };
+
+  // Left on the first card stays put: a stray tap must not leave the cards.
+  await tapAt(0.12);
+  await expect(progress).toHaveAttribute('aria-label', 'Card 1 of 9');
+
+  await tapAt(0.85);
+  await expect(progress).toHaveAttribute('aria-label', 'Card 2 of 9');
+  await tapAt(0.55);
+  await expect(progress).toHaveAttribute('aria-label', 'Card 3 of 9');
+  await tapAt(0.12);
+  await expect(progress).toHaveAttribute('aria-label', 'Card 2 of 9');
+
+  // A button in the right-hand zone moves one card, not two.
+  const nextBox = (await page.getByRole('button', { name: 'Next card' }).boundingBox())!;
+  await page.touchscreen.tap(nextBox.x + nextBox.width / 2, nextBox.y + nextBox.height / 2);
+  await expect(progress).toHaveAttribute('aria-label', 'Card 3 of 9');
+  await tapAt(0.12);
+
+  const b = await card();
+  await page.mouse.move(b.x + b.width * 0.85, b.y + b.height * 0.5);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  await expect(progress).toHaveAttribute('aria-label', 'Card 2 of 9'); // a long press is reading, not a tap
+});
+
 test('wrong file names the file and says what it holds', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'I already have it' }).click();
