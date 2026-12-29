@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8" />
+<title>Backseat promo</title>
+<!--
+  A 1080x1920 promo, rendered frame by frame by scripts/promo-video.ts.
+  window.seek(t) puts every element where it belongs at t seconds, so the
+  output is smooth and exactly the same every time. Numbers come from the
+  invented sample via window.DATA; nothing here is real trip data.
+-->
+<style>
+  @font-face { font-family: Overpass; font-weight: 400; src: url(/fonts/overpass-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Overpass; font-weight: 700; src: url(/fonts/overpass-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Overpass; font-weight: 800; src: url(/fonts/overpass-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: Overpass; font-weight: 900; src: url(/fonts/overpass-latin-900-normal.woff2) format('woff2'); }
+  :root { --blue: #0B4DA2; --green: #00593A; --yellow: #FFC425; --brown: #6A3A1B; --red: #C4261D; --tar: #2B2F36; --text: #25282D; --sky: #CFE0EC; --grey: #545B64; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--tar); font-family: Overpass, sans-serif; color: #fff; }
+  .layer { position: absolute; inset: 0; will-change: transform, opacity; }
+  .full { position: absolute; inset: 0; }
+  .sign { position: absolute; inset: 0; padding: 150px 96px 120px; display: flex; flex-direction: column; }
+  .sign::after { content: ''; position: absolute; inset: 28px; border: 10px solid currentColor; border-radius: 56px; pointer-events: none; }
+  .t { will-change: transform, opacity; }
+  .label { font-size: 64px; line-height: 72px; font-weight: 800; letter-spacing: -0.5px; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; font-size: 30px; font-weight: 700; opacity: 0.8; }
+  .headline { position: absolute; left: 80px; right: 80px; top: 130px; font-size: 84px; line-height: 92px; font-weight: 900; letter-spacing: -1px; }
+  .headline span { display: block; }
+  .wordmark { position: absolute; left: 80px; top: 72px; font-size: 40px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
+
+  /* Scene 1: the gantry over the road */
+  #s1 { background: var(--sky); }
+  #gantry { position: absolute; left: 90px; right: 90px; top: 210px; }
+  .post { position: absolute; top: 560px; width: 26px; height: 520px; background: var(--grey); }
+  #gantry .panel { position: relative; background: var(--blue); border-radius: 44px; padding: 70px 76px 64px; }
+  #gantry .panel::after { content: ''; position: absolute; inset: 20px; border: 8px solid #fff; border-radius: 30px; }
+  #gantry h1 { margin: 0 0 40px; font-size: 128px; line-height: 124px; font-weight: 900; letter-spacing: -2px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; border-top: 5px solid rgba(255,255,255,0.9); padding: 22px 0 10px; font-size: 52px; font-weight: 800; }
+  .row b { font-weight: 900; font-size: 60px; }
+  #road { position: absolute; left: 0; right: 0; bottom: 0; height: 760px; }
+
+  /* Scene 2: three cards */
+  .num { font-size: 380px; line-height: 340px; font-weight: 900; letter-spacing: -12px; margin-top: auto; padding-top: 120px; }
+  .unit { font-size: 92px; font-weight: 900; margin-bottom: auto; }
+  .body { font-size: 54px; line-height: 64px; font-weight: 700; }
+
+  /* Scene 3-4: phone */
+  #phone { position: absolute; left: 50%; top: 520px; width: 652px; height: 1376px; margin-left: -326px; background: #111317; border-radius: 96px; padding: 26px; }
+  #phone::before { content: ''; position: absolute; inset: -4px; border: 4px solid var(--grey); border-radius: 100px; }
+  #screen { position: relative; width: 600px; height: 1298px; border-radius: 72px; overflow: hidden; background: #000; }
+  #screen img { position: absolute; inset: 0; width: 600px; height: 1298px; will-change: transform; }
+
+  /* Scene 5: share images */
+  #s5 { background: var(--yellow); color: var(--text); }
+  .shot { position: absolute; border: 8px solid var(--tar); border-radius: 30px; overflow: hidden; background: var(--tar); }
+  .shot img { display: block; width: 100%; height: 100%; }
+  .pill { position: absolute; background: var(--tar); color: #fff; font-size: 40px; font-weight: 800; padding: 14px 30px 8px; border-radius: 18px; }
+
+  /* Scene 6: privacy */
+  #s6 { background: var(--green); }
+  .list { margin-top: 70px; }
+  .list .row { font-size: 64px; padding: 34px 0 22px; }
+
+  /* Scene 7: end card */
+  #s7 { background: var(--blue); }
+  #s7 .center { position: absolute; left: 0; right: 0; top: 470px; text-align: center; }
+  #s7 img { width: 300px; height: 300px; }
+  #s7 .name { font-size: 150px; font-weight: 900; letter-spacing: -3px; margin-top: 40px; }
+  #s7 .tag { font-size: 64px; font-weight: 800; margin-top: 10px; }
+  #s7 .by { font-size: 44px; font-weight: 700; margin-top: 90px; opacity: 0.9; }
+  #s7 .small { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font-size: 34px; line-height: 48px; font-weight: 700; opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- 1. Your year in the back seat -->
+<div class="layer" id="s1">
+  <div class="wordmark">Backseat</div>
+  <svg id="road" viewBox="0 0 1080 760" preserveAspectRatio="none">
+    <rect width="1080" height="760" fill="#9DB86A" />
+    <polygon points="380,0 700,0 1080,760 0,760" fill="#2B2F36" />
+    <polyline points="380,0 0,760" fill="none" stroke="#FFC425" stroke-width="12" />
+    <polyline points="700,0 1080,760" fill="none" stroke="#FFC425" stroke-width="12" />
+    <g id="dashes"></g>
+  </svg>
+  <div class="post" style="left: 210px"></div>
+  <div class="post" style="right: 210px"></div>
+  <div id="gantry" class="t">
+    <div class="panel">
+      <h1>Your year in the back seat</h1>
+      <div class="row"><span>Rides this year</span><b id="s1-trips"></b></div>
+      <div class="row"><span>After 10 pm</span><b id="s1-late"></b></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Three cards -->
+<div class="layer" id="s2a" style="background: var(--blue)">
+  <div class="sign">
+    <div class="label t" id="a-label">This year you got in</div>
+    <div class="num" id="a-num">0</div>
+    <div class="unit">times</div>
+  </div>
+  <div class="caption">Invented sample year</div>
+</div>
+<div class="layer" id="s2b" style="background: var(--green)">
+  <div class="sign">
+    <div class="label">You covered</div>
+    <div class="num" id="b-num" style="font-size: 300px; letter-spacing: -10px">0</div>
+    <div class="unit">km</div>
+    <div class="body t" id="b-body"></div>
+  </div>
+  <div class="caption">Invented sample year</div>
+</div>
+<div class="layer" id="s2c" style="background: #fff; color: var(--text)">
+  <div class="sign" style="color: var(--red)">
+    <div class="label" style="color: var(--text)">Time spent looking out the window</div>
+    <svg class="t" id="ring" viewBox="0 0 800 800" style="width: 780px; height: 780px; margin: auto">
+      <circle cx="400" cy="400" r="340" fill="#fff" stroke="#C4261D" stroke-width="90" />
+      <text id="c-num" x="400" y="470" text-anchor="middle" font-size="260" font-weight="900" fill="#25282D" letter-spacing="-8">0</text>
+      <text x="400" y="560" text-anchor="middle" font-size="72" font-weight="800" fill="#25282D">hours</text>
+    </svg>
+  </div>
+  <div class="caption" style="color: var(--grey)">Invented sample year</div>
+</div>
+
+<!-- 3-4. The app on a phone -->
+<div class="layer" id="s3">
+  <div class="headline" id="h3"><span class="t">Your Uber data export,</span><span class="t">turned into road signs.</span></div>
+  <div class="headline" id="h4"><span class="t">Then it tells you</span><span class="t">what kind of passenger you are.</span></div>
+  <div id="phone" class="t"><div id="screen"></div></div>
+</div>
+
+<!-- 5. Share -->
+<div class="layer" id="s5">
+  <div class="headline"><span class="t" id="h5a">Share it in one tap.</span><span class="t" id="h5b" style="font-size: 54px; line-height: 70px; font-weight: 800; margin-top: 16px">Story, square or WhatsApp.</span></div>
+  <div class="shot t" id="shot-story" style="left: 56px; top: 540px; width: 420px; height: 747px"><img id="img-story" /></div>
+  <div class="shot t" id="shot-whatsapp" style="left: 566px; top: 560px; width: 460px; height: 613px"><img id="img-whatsapp" /></div>
+  <div class="shot t" id="shot-square" style="left: 300px; top: 1150px; width: 480px; height: 480px"><img id="img-square" /></div>
+  <div class="t" id="pill" style="position: absolute; left: 0; right: 0; top: 1700px; display: flex; justify-content: center"><div class="pill" style="position: static">Ready before you tap</div></div>
+</div>
+
+<!-- 6. Privacy -->
+<div class="layer" id="s6">
+  <div class="sign">
+    <div class="t" id="p-title" style="font-size: 120px; line-height: 124px; font-weight: 900; letter-spacing: -2px; margin-top: auto">Your trips never leave your phone.</div>
+    <div class="list" style="margin-bottom: auto">
+      <div class="row t" id="p1"><span>No uploads</span></div>
+      <div class="row t" id="p2"><span>No account</span></div>
+      <div class="row t" id="p3"><span>Works offline</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. End card -->
+<div class="layer" id="s7">
+  <div class="sign"></div>
+  <div class="center">
+    <img class="t" id="e-icon" src="/icon.svg" alt="" />
+    <div class="name t" id="e-name">Backseat</div>
+    <div class="tag t" id="e-tag">Your year in the back seat.</div>
+    <div class="by t" id="e-by">Built with love by Tadima.</div>
+  </div>
+  <div class="small t" id="e-small">Independent. Not affiliated with Uber.<br />Shown with an invented sample year.</div>
+</div>
+
+<script>
+  const D = window.DATA;
+  const $ = (id) => document.getElementById(id);
+  const DURATION = 34;
+
+  // Easing
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const E = {
+    lin: (p) => p,
+    out: (p) => 1 - Math.pow(1 - p, 3),
+    inOut: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+    back: (p) => { const c = 1.5; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+    in: (p) => p * p * p,
+  };
+  const prog = (t, a, b, ease = 'out') => E[ease](clamp((t - a) / (b - a)));
+
+  /** keys: [[time, {x, y, s, r, o}, ease], ...] — values hold before the first key and after the last. */
+  function tween(el, t, keys) {
+    const base = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+    let v = { ...base, ...keys[0][1] };
+    for (let i = 1; i < keys.length; i++) {
+      const [t0, a] = keys[i - 1];
+      const [t1, b, ease = 'out'] = keys[i];
+      const A = { ...v, ...a }, B = { ...A, ...b };
+      if (t >= t1) { v = B; continue; }
+      if (t > t0) { const p = E[ease]((t - t0) / (t1 - t0)); v = {}; for (const k in B) v[k] = A[k] + (B[k] - A[k]) * p; }
+      else v = A;
+      break;
+    }
+    el.style.opacity = v.o;
+    el.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.s}) rotate(${v.r}deg)`;
+  }
+  const show = (el, on) => { el.style.visibility = on ? 'visible' : 'hidden'; };
+
+  // Static content
+  $('s1-trips').textContent = D.trips;
+  $('s1-late').textContent = D.late;
+  $('b-body').textContent = D.distanceSentence;
+  $('img-story').src = '/assets/share-story.png';
+  $('img-square').src = '/assets/share-square.png';
+  $('img-whatsapp').src = '/assets/share-whatsapp.png';
+  const cards = D.cards.map((src) => { const img = new Image(); img.src = src; $('screen').appendChild(img); return img; });
+
+  // Road dashes, drawn in perspective so they can stream towards the viewer.
+  const dashes = [];
+  for (let i = 0; i < 9; i++) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); p.setAttribute('fill', '#fff'); $('dashes').appendChild(p); dashes.push(p); }
+  function road(t) {
+    const speed = 0.55; // road lengths per second
+    dashes.forEach((p, i) => {
+      const u = ((i / dashes.length + t * speed) % 1); // 0 far, 1 near
+      const z0 = u * u, z1 = Math.min(1, (u + 0.05) * (u + 0.05));
+      const y0 = z0 * 760, y1 = z1 * 760, w0 = 4 + z0 * 26, w1 = 4 + z1 * 26;
+      p.setAttribute('points', `${540 - w0},${y0} ${540 + w0},${y0} ${540 + w1},${y1} ${540 - w1},${y1}`);
+    });
+  }
+
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+  /** A swipe from the right, like moving to the next card. */
+  const swipeIn = (t, a, b) => -1080 * 0 + 1080 * (1 - prog(t, a, b, 'inOut'));
+  const swipeOut = (t, a, b) => -1080 * prog(t, a, b, 'inOut');
+
+  window.seek = function (t) {
+    // 1. Gantry: 0 – 4.2
+    show($('s1'), t < 4.3);
+    road(t);
+    tween($('gantry'), t, [[0.2, { y: -1100 }], [1.2, { y: 0 }, 'back']]);
+    $('s1').style.transform = `translateX(${swipeOut(t, 3.7, 4.2)}px)`;
+
+    // 2a. Trips: 3.7 – 6.4
+    show($('s2a'), t >= 3.7 && t < 6.5);
+    $('s2a').style.transform = `translateX(${swipeIn(t, 3.7, 4.2) + swipeOut(t, 6.0, 6.5)}px)`;
+    $('a-num').textContent = fmt(D.trips * prog(t, 4.1, 5.3, 'out'));
+
+    // 2b. Distance: 6.0 – 8.7
+    show($('s2b'), t >= 6.0 && t < 8.8);
+    $('s2b').style.transform = `translateX(${swipeIn(t, 6.0, 6.5) + swipeOut(t, 8.3, 8.8)}px)`;
+    $('b-num').textContent = fmt(D.distanceKm * prog(t, 6.4, 7.6, 'out'));
+    tween($('b-body'), t, [[7.2, { o: 0, y: 30 }], [7.7, { o: 1, y: 0 }]]);
+
+    // 2c. Hours: 8.3 – 11.0
+    show($('s2c'), t >= 8.3 && t < 11.1);
+    $('s2c').style.transform = `translateX(${swipeIn(t, 8.3, 8.8) + swipeOut(t, 10.6, 11.1)}px)`;
+    tween($('ring'), t, [[8.6, { s: 0.6, o: 0 }], [9.2, { s: 1, o: 1 }, 'back']]);
+    $('c-num').textContent = fmt(D.hours * prog(t, 8.8, 9.9, 'out'));
+
+    // 3. Phone with the cards: 10.6 – 18.4
+    show($('s3'), t >= 10.6 && t < 22.6);
+    $('s3').style.transform = `translateX(${swipeIn(t, 10.6, 11.1)}px)`;
+    const h3 = $('h3').children, h4 = $('h4').children;
+    tween(h3[0], t, [[11.0, { o: 0, y: 40 }], [11.5, { o: 1, y: 0 }], [18.2, {}], [18.6, { o: 0, y: -40 }, 'in']]);
+    tween(h3[1], t, [[11.3, { o: 0, y: 40 }], [11.8, { o: 1, y: 0 }], [18.2, {}], [18.6, { o: 0, y: -40 }, 'in']]);
+    tween($('phone'), t, [[11.0, { y: 1500 }], [11.8, { y: 0 }, 'out'], [19.0, { s: 1 }], [20.2, { s: 1.04 }, 'inOut']]);
+
+    const first = 11.9, each = 0.82, slide = 0.32; // card i shows from first + i*each
+    cards.forEach((img, i) => {
+      const start = first + i * each - slide;
+      const end = i < cards.length - 1 ? first + (i + 1) * each - slide : Infinity;
+      const last = i === cards.length - 1;
+      const start9 = last ? 18.6 : start; // the passenger card waits for its headline
+      const x = i === 0 ? 0 : 600 * (1 - prog(t, start9, start9 + slide, 'inOut'));
+      const nextStart = last ? Infinity : (i + 1 === cards.length - 1 ? 18.6 : end);
+      const out = -600 * prog(t, nextStart, nextStart + slide, 'inOut');
+      img.style.transform = `translateX(${x + out}px)`;
+      img.style.visibility = t >= (i === 0 ? 0 : start9) && t < nextStart + slide ? 'visible' : 'hidden';
+    });
+
+    // 4. Passenger: 18.4 – 22.0
+    tween(h4[0], t, [[18.5, { o: 0, y: 40 }], [19.0, { o: 1, y: 0 }]]);
+    tween(h4[1], t, [[18.8, { o: 0, y: 40 }], [19.3, { o: 1, y: 0 }]]);
+
+    // 5. Share: yellow rises over the phone at 22.0
+    show($('s5'), t >= 22.0 && t < 27.1);
+    $('s5').style.transform = `translateY(${1920 * (1 - prog(t, 22.0, 22.6, 'inOut'))}px) translateX(${swipeOut(t, 26.6, 27.1)}px)`;
+    tween($('h5a'), t, [[22.5, { o: 0, y: 40 }], [23.0, { o: 1, y: 0 }]]);
+    tween($('h5b'), t, [[22.8, { o: 0, y: 40 }], [23.3, { o: 1, y: 0 }]]);
+    tween($('shot-story'), t, [[23.1, { o: 0, y: 260, r: -14 }], [23.7, { o: 1, y: 0, r: -5 }, 'back']]);
+    tween($('shot-whatsapp'), t, [[23.4, { o: 0, y: 260, r: 14 }], [24.0, { o: 1, y: 0, r: 5 }, 'back']]);
+    tween($('shot-square'), t, [[23.7, { o: 0, y: 300, s: 0.8 }], [24.3, { o: 1, y: 0, s: 1 }, 'back']]);
+    tween($('pill'), t, [[24.6, { o: 0, y: 30 }], [25.0, { o: 1, y: 0 }]]);
+
+    // 6. Privacy: 26.6 – 30.6
+    show($('s6'), t >= 26.6 && t < 30.7);
+    $('s6').style.transform = `translateX(${swipeIn(t, 26.6, 27.1) + swipeOut(t, 30.2, 30.7)}px)`;
+    tween($('p-title'), t, [[27.0, { o: 0, y: 50 }], [27.6, { o: 1, y: 0 }]]);
+    tween($('p1'), t, [[27.9, { o: 0, x: 120 }], [28.3, { o: 1, x: 0 }]]);
+    tween($('p2'), t, [[28.3, { o: 0, x: 120 }], [28.7, { o: 1, x: 0 }]]);
+    tween($('p3'), t, [[28.7, { o: 0, x: 120 }], [29.1, { o: 1, x: 0 }]]);
+
+    // 7. End card: 30.2 – 34
+    show($('s7'), t >= 30.2);
+    $('s7').style.transform = `translateX(${swipeIn(t, 30.2, 30.7)}px)`;
+    tween($('e-icon'), t, [[30.6, { s: 0.4, o: 0 }], [31.2, { s: 1, o: 1 }, 'back']]);
+    tween($('e-name'), t, [[31.0, { o: 0, y: 40 }], [31.5, { o: 1, y: 0 }]]);
+    tween($('e-tag'), t, [[31.3, { o: 0, y: 40 }], [31.8, { o: 1, y: 0 }]]);
+    tween($('e-by'), t, [[31.8, { o: 0 }], [32.3, { o: 1 }]]);
+    tween($('e-small'), t, [[32.0, { o: 0 }], [32.5, { o: 0.85 }]]);
+  };
+
+  window.DURATION = DURATION;
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => document.fonts.load('900 100px Overpass'));
+  window.seek(0);
+</script>
+</body>
+</html>

@@ -89,14 +89,17 @@ async function main() {
   await pause(page, 1500);
   await tap(page, '2026');
   await pause(page, 1000);
-  const inputs = page.getByRole('textbox');
-  const names = ['Work', 'Home', 'Gym', 'Friday spot'];
-  const count = Math.min(await inputs.count(), names.length);
-  for (let i = 0; i < count; i++) {
+  // Name each invented stop by its invented street.
+  const names: Array<[RegExp, string]> = [[/Commerce/, 'Work'], [/Acacia/, 'Home'], [/Fitness/, 'Gym'], [/Lantern/, 'Friday spot'], [/Airport/, 'OR Tambo']];
+  const inputs = page.locator('input[id^="stop-"]');
+  for (let i = 0; i < (await inputs.count()); i++) {
     const box = inputs.nth(i);
+    const label = await page.locator(`label[for="${await box.getAttribute('id')}"]`).innerText();
+    const name = names.find(([re]) => re.test(label))?.[1];
+    if (!name) continue;
     await box.scrollIntoViewIfNeeded();
     await box.click();
-    await box.pressSequentially(names[i]!, { delay: 90 });
+    await box.pressSequentially(name, { delay: 90 });
     await pause(page, 300);
   }
   await pause(page, 800);
